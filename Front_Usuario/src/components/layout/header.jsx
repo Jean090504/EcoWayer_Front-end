@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { Search, MapPin, Mail, Wallet, MessageSquare, ChevronDown, Bell, Award, Medal, Settings, LogOut, Menu, X } from "lucide-react";
 import ItemNavegacao from "../ui/itemNavegacao.jsx";
 import BotaoHeader from "../ui/botao.jsx";
-import perfil from "../../assets/icons/icones/foto.png";
 import ListaPesquisavel from "../ui/ListaPesquisavel.jsx";
+import { urlImagem } from "../../services/api.js";
 
 // ---------------------------------------------------------------------------
 //                              Constantes
@@ -57,6 +57,9 @@ export default function Header({
     const [menuMobile, setMenuMobile] = useState(false);
     const [confirmarSaida, setConfirmarSaida] = useState(false);
     const [fotoComErro, setFotoComErro] = useState(null);
+    const fotoPerfil = typeof usuario?.foto === "string"
+        ? urlImagem(usuario.foto)
+        : urlImagem(usuario?.foto?.url || usuario?.imagem?.url || usuario?.foto?.foto_url || "");
     const perfilRef = useRef(null);
     const botaoPerfilRef = useRef(null);
 
@@ -294,7 +297,7 @@ export default function Header({
                         {/* Perfil do usuário */}
                         <div ref={perfilRef} className="relative" onBlur={evento => { if (!evento.currentTarget.contains(evento.relatedTarget)) setMenuPerfil(false); }}>
                             <button ref={botaoPerfilRef} type="button" aria-expanded={menuPerfil} aria-controls="menu-perfil" onClick={() => setMenuPerfil(valor => !valor)} className={`flex items-center rounded-full py-1 ${GAP_ITEM} focus-visible:outline-2 focus-visible:outline-[#724BC2]`}>
-                                {fotoComErro !== (usuario.foto || perfil) ? <img src={usuario.foto || perfil} onError={() => setFotoComErro(usuario.foto || perfil)} alt="" className="h-[clamp(34px,2.5vw,40px)] w-[clamp(34px,2.5vw,40px)] rounded-full object-cover" /> : <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EEE8FA] font-bold text-[#724BC2]">{usuario.nome?.trim().charAt(0).toUpperCase()}</span>}
+                                {fotoPerfil && fotoComErro !== fotoPerfil ? <img src={fotoPerfil} onError={() => setFotoComErro(fotoPerfil)} alt="" className="h-[clamp(34px,2.5vw,40px)] w-[clamp(34px,2.5vw,40px)] rounded-full object-cover" /> : <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EEE8FA] font-bold text-[#724BC2]">{usuario.nome?.trim().charAt(0).toUpperCase()}</span>}
                                 <span className={`whitespace-nowrap ${TEXTO_SM} font-semibold text-black`}>{usuario.nome}</span>
                                 <ChevronDown size={16} aria-hidden="true" className={`text-gray-500 transition-transform ${menuPerfil ? 'rotate-180' : ''}`} />
                             </button>

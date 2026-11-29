@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
     MapPin,
     CalendarDays,
@@ -38,11 +39,14 @@ const botaoAcaoClass = "inline-flex h-[40px] cursor-pointer items-center justify
 
 // Foto do perfil (se não tiver foto, mostra a inicial do nome)
 function Avatar({ nome, foto }) {
+    const [fotoComErro, setFotoComErro] = useState(null);
+    const fotoUrl = typeof foto === "string" ? foto : foto?.url || foto?.foto_url || foto?.imagem_url;
     return (
         <div className="absolute -bottom-[48px] left-[20px] h-[96px] w-[96px] overflow-hidden rounded-full border-4 border-white bg-[#EEEAFB] shadow-md sm:-bottom-[68px] sm:left-[36px] sm:h-[136px] sm:w-[136px]">
-            {foto ? (
+            {fotoUrl && fotoUrl !== fotoComErro ? (
                 <img
-                    src={foto}
+                    src={fotoUrl}
+                    onError={() => setFotoComErro(fotoUrl)}
                     alt={`Foto de ${nome}`}
                     className="h-full w-full object-cover"
                 />

@@ -4,6 +4,19 @@ import { registrarNovaSessao, limparSessaoLocal } from './sessionService.js'
 
 const resposta = (dados, chave) => dados?.response?.[chave] ?? dados?.[chave] ?? dados
 
+function urlImagemUsuario(imagem) {
+    const url = typeof imagem === 'string'
+        ? imagem
+        : imagem?.url ?? imagem?.foto_url ?? imagem?.imagem_url ?? ''
+    return urlImagem(url) || null
+}
+
+function normalizarUsuario(usuario) {
+    if (!usuario) return usuario
+    const imagem = urlImagemUsuario(usuario.imagem ?? usuario.foto)
+    return { ...usuario, imagem, foto: imagem }
+}
+
 function dataParaApi(data) {
     const valor = String(data || '').trim()
     const partes = valor.split('/')
@@ -14,6 +27,7 @@ export async function loginUsuario(email, senha) {
     const dados = await apiFetch('/usuario/login', { method: 'POST', body: JSON.stringify({ email, senha }) })
     const autenticacao = dados.response || dados
     if (!autenticacao.usuario) throw new Error('A API não retornou os dados de autenticação.')
+    autenticacao.usuario = normalizarUsuario(autenticacao.usuario)
     registrarNovaSessao()
     if (autenticacao.token) sessionStorage.setItem('ecowayer_token', autenticacao.token)
     sessionStorage.setItem('ecowayer_usuario', JSON.stringify(autenticacao.usuario))
@@ -27,6 +41,7 @@ export async function loginGoogle(credential) {
     })
     const autenticacao = dados.response || dados
     if (!autenticacao.usuario) throw new Error('A API não retornou os dados de autenticação Google.')
+    autenticacao.usuario = normalizarUsuario(autenticacao.usuario)
     registrarNovaSessao()
     if (autenticacao.token) sessionStorage.setItem('ecowayer_token', autenticacao.token)
     sessionStorage.setItem('ecowayer_usuario', JSON.stringify(autenticacao.usuario))
@@ -221,7 +236,7 @@ export async function iniciarPagamento(idAnuncio) {
 
 export async function buscarPerfil(id) {
     const dados = await apiFetch(`/usuario/${id}/perfil`)
-    return resposta(dados, 'usuario')
+    return normalizarUsuario(resposta(dados, 'usuario'))
 }
 
 export async function buscarCep(cep) {
@@ -261,7 +276,7 @@ export async function atualizarPerfil(id, perfil) {
             foto_url: perfil.foto_url
         })
     })
-    return resposta(dados, 'usuario')
+    return normalizarUsuario(resposta(dados, 'usuario'))
 }
 
 export async function desativarConta(id) {
