@@ -19,6 +19,7 @@ export default function ConfiguracoesPerfil({ usuario, onAtualizarUsuario, onNav
     const [form, setForm] = useState(null);
     const arquivoRef = useRef(null);
     const salvandoRef = useRef(false);
+    const cepBuscaRef = useRef(0);
     const [arquivoFoto, setArquivoFoto] = useState(null);
     const [previaFoto, setPreviaFoto] = useState("");
     const [fotoEnviada, setFotoEnviada] = useState("");
@@ -86,15 +87,23 @@ export default function ConfiguracoesPerfil({ usuario, onAtualizarUsuario, onNav
     const alterar = chave => e => setForm(atual => ({ ...atual, [chave]: e.target.value }));
     const alterarEndereco = chave => e => {
         const valor = e.target.value;
+        if (chave === "cep") cepBuscaRef.current += 1;
         setForm(atual => ({ ...atual, endereco: { ...atual.endereco, [chave]: valor, ...(chave === "sigla" ? { estado: estados[valor] || "" } : {}) } }));
     };
     async function preencherEnderecoPorCep() {
+        const cepSolicitado = String(endereco.cep || "").replace(/\D/g, "");
+        const solicitacao = ++cepBuscaRef.current;
         setErroCep(""); setBuscandoCep(true);
         try {
-            const dadosEndereco = await buscarCep(endereco.cep);
-            setForm(atual => ({ ...atual, endereco: { ...atual.endereco, ...dadosEndereco } }));
-        } catch (error) { setErroCep(error.message); }
-        finally { setBuscandoCep(false); }
+            const dadosEndereco = await buscarCep(cepSolicitado);
+            if (solicitacao === cepBuscaRef.current) {
+                setForm(atual => ({ ...atual, endereco: { ...atual.endereco, ...dadosEndereco } }));
+            }
+        } catch (error) {
+            if (solicitacao === cepBuscaRef.current) setErroCep(error.message);
+        } finally {
+            if (solicitacao === cepBuscaRef.current) setBuscandoCep(false);
+        }
     }
     const foto = previaFoto || urlImagem(perfil?.imagem || usuario?.foto);
     if (!usuario?.id) return <p className="p-10">Faça login para editar seu perfil.</p>;

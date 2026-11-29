@@ -1,6 +1,6 @@
 
 import { useEffect, useRef, useState } from "react";
-import { Search, MapPin, Mail, Wallet, MessageSquare, ChevronDown, Bell, Award, Medal, Settings, LogOut } from "lucide-react";
+import { Search, MapPin, Mail, Wallet, MessageSquare, ChevronDown, Bell, Award, Medal, Settings, LogOut, Menu, X } from "lucide-react";
 import ItemNavegacao from "../ui/itemNavegacao.jsx";
 import BotaoHeader from "../ui/botao.jsx";
 import perfil from "../../assets/icons/icones/foto.png";
@@ -54,12 +54,13 @@ export default function Header({
     // -----------------------------------------------------------------------
     const [mostrarFiltro, setMostrarFiltro] = useState(false);
     const [menuPerfil, setMenuPerfil] = useState(false);
+    const [menuMobile, setMenuMobile] = useState(false);
     const [confirmarSaida, setConfirmarSaida] = useState(false);
     const [fotoComErro, setFotoComErro] = useState(null);
     const perfilRef = useRef(null);
     const botaoPerfilRef = useRef(null);
 
-    useEffect(() => { setMenuPerfil(false); }, [usuario?.id]);
+    useEffect(() => { setMenuPerfil(false); setMenuMobile(false); }, [usuario?.id]);
 
     useEffect(() => {
         if (!menuPerfil) return;
@@ -197,11 +198,11 @@ export default function Header({
     //                                 Tela
     // -----------------------------------------------------------------------
     return (
-        <header className="h-[clamp(88px,7.67vw,116px)] w-full border-b border-gray-200 bg-white">
+        <header className="relative h-auto min-h-[76px] w-full border-b border-gray-200 bg-white lg:h-[clamp(88px,7.67vw,116px)]">
 
             {/* Contêiner principal */}
             <div
-                className={`mx-auto flex h-full w-full items-center ${GAP_GRUPOS} px-[clamp(24px,2.5vw,40px)]`}
+                className={`mx-auto flex min-h-[76px] w-full flex-wrap items-center ${GAP_GRUPOS} px-4 py-3 sm:px-6 lg:h-full lg:flex-nowrap lg:px-[clamp(24px,2.5vw,40px)] lg:py-0`}
             >
 
                 {/* Logo */}
@@ -212,7 +213,7 @@ export default function Header({
                 </button>
 
                 {/* Campo de pesquisa */}
-                <div className="relative flex h-[clamp(30px,3.2vw,48px)] min-w-[180px] flex-1 items-center rounded-xl border border-gray-200 bg-white px-[clamp(10px,0.88vw,16px)] shadow-sm">
+                <div className="relative order-3 flex h-10 min-w-[min(100%,180px)] basis-full flex-1 items-center rounded-xl border border-gray-200 bg-white px-3 shadow-sm sm:order-none sm:basis-auto lg:h-[clamp(30px,3.2vw,48px)] lg:px-[clamp(10px,0.88vw,16px)]">
 
                     <input
                         type="text"
@@ -279,7 +280,7 @@ export default function Header({
 
                 {/* Navegação */}
                 <nav
-                    className={`flex shrink-0 items-center ${GAP_NAV} text-[length:clamp(11px,0.9vw,14px)] [&_svg]:!h-[clamp(17px,1.32vw,20px)] [&_svg]:!w-[clamp(17px,1.32vw,20px)]`}
+                    className={`hidden min-w-0 flex-1 flex-wrap items-center justify-end ${GAP_NAV} text-[length:clamp(11px,0.9vw,14px)] lg:flex [&_svg]:!h-[clamp(17px,1.32vw,20px)] [&_svg]:!w-[clamp(17px,1.32vw,20px)]`}
                 >
                     <ItemNavegacao Icone={Mail} texto="Meus anúncios" onClick={() => onNavegar?.("perfil")} />
                     <ItemNavegacao Icone={Wallet} texto="Carteira" onClick={() => onNavegar?.("minhaCarteira")} />
@@ -288,7 +289,7 @@ export default function Header({
 
                 {/* Renderização condicional: usuário logado ou deslogado */}
                 {usuario ? (
-                    <div className={`flex shrink-0 items-center ${GAP_ITEM}`}>
+                    <div className={`hidden shrink-0 items-center ${GAP_ITEM} lg:flex`}>
 
                         {/* Perfil do usuário */}
                         <div ref={perfilRef} className="relative" onBlur={evento => { if (!evento.currentTarget.contains(evento.relatedTarget)) setMenuPerfil(false); }}>
@@ -326,7 +327,7 @@ export default function Header({
                         </BotaoHeader>
                     </div>
                 ) : (
-                    <div className={`flex shrink-0 items-center ${GAP_ITEM}`}>
+                    <div className={`hidden shrink-0 items-center ${GAP_ITEM} lg:flex`}>
 
                         {/* Botão criar conta */}
                         <BotaoHeader
@@ -345,7 +346,23 @@ export default function Header({
                         </BotaoHeader>
                     </div>
                 )}
+
+                <button type="button" aria-label={menuMobile ? "Fechar menu" : "Abrir menu"} aria-expanded={menuMobile} aria-controls="menu-mobile-site" onClick={() => setMenuMobile(v => !v)} className="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-50 lg:hidden">
+                    {menuMobile ? <X size={20} /> : <Menu size={20} />}
+                </button>
             </div>
+            {menuMobile && <nav id="menu-mobile-site" aria-label="Navegação móvel" className="absolute left-0 right-0 z-40 max-h-[calc(100dvh-5rem)] overflow-y-auto border-b border-gray-200 bg-white p-4 shadow-xl lg:hidden">
+                <div className="mx-auto grid max-w-5xl gap-2 sm:grid-cols-2">
+                    {[
+                        ["perfil", "Meus anúncios", Mail], ["minhaCarteira", "Carteira", Wallet], ["chat", "Chat", MessageSquare],
+                        ...OPCOES_PERFIL.map(({ tela, texto, Icone }) => [tela, texto, Icone]),
+                    ].map(([tela, texto, Icone]) => <button key={tela} type="button" onClick={() => { setMenuMobile(false); onNavegar?.(tela); }} className="flex min-h-12 items-center gap-3 rounded-xl px-4 text-left text-sm font-medium text-gray-700 hover:bg-purple-50"><Icone size={19} className="shrink-0 text-[#724BC2]" />{texto}</button>)}
+                    {usuario ? <>
+                        <button type="button" onClick={() => { setMenuMobile(false); onAbrirNovoAnuncio?.(); }} className="min-h-12 rounded-xl bg-[#724BC2] px-4 text-left text-sm font-semibold text-white">Anunciar</button>
+                        <button type="button" onClick={() => { setMenuMobile(false); setConfirmarSaida(true); }} className="flex min-h-12 items-center gap-3 rounded-xl px-4 text-left text-sm font-semibold text-red-600 hover:bg-red-50"><LogOut size={19} />Sair da conta</button>
+                    </> : <div className="flex gap-2"><button type="button" onClick={() => { setMenuMobile(false); onAbrirCriarConta?.(); }} className="min-h-12 flex-1 rounded-xl border border-gray-300 px-4 text-sm font-semibold text-gray-700">Criar conta</button><button type="button" onClick={() => { setMenuMobile(false); onAbrirLogin?.(); }} className="min-h-12 flex-1 rounded-xl bg-[#724BC2] px-4 text-sm font-semibold text-white">Entrar</button></div>}
+                </div>
+            </nav>}
             {confirmarSaida && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4" role="presentation" onMouseDown={evento => { if (evento.target === evento.currentTarget) setConfirmarSaida(false); }}><section role="dialog" aria-modal="true" aria-labelledby="confirmar-saida-titulo" className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"><h2 id="confirmar-saida-titulo" className="text-lg font-bold text-gray-900">Deseja sair da sua conta?</h2><p className="mt-2 text-sm text-gray-600">Voce precisara entrar novamente para acessar seus anuncios, mensagens e carteira.</p><div className="mt-6 flex justify-end gap-3"><button type="button" onClick={() => setConfirmarSaida(false)} className="rounded-lg px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100">Continuar conectado</button><button type="button" onClick={() => { setConfirmarSaida(false); onSair?.(); }} className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">Sair da conta</button></div></section></div>}
         </header>
     );

@@ -237,9 +237,23 @@ async function completarLocalizacao(ponto, signal) {
 export async function buscarCep(cep) {
   const digitos = String(cep).replace(/\D/g, "");
   if (digitos.length !== 8) return null;
-  const res = await fetch(`https://viacep.com.br/ws/${digitos}/json/`);
-  if (!res.ok) throw new Error(`Erro ${res.status} ao buscar CEP`);
-  const json = await res.json();
+  let res;
+  try {
+    res = await fetch(`https://viacep.com.br/ws/${digitos}/json/`, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(8000),
+    });
+  } catch (error) {
+    if (error.name === "TimeoutError") throw new Error("A consulta do CEP demorou demais. Tente novamente.");
+    throw new Error("Não foi possível consultar o CEP. Verifique sua conexão e tente novamente.");
+  }
+  if (!res.ok) throw new Error("O serviço de CEP está indisponível no momento. Tente novamente.");
+  let json;
+  try {
+    json = await res.json();
+  } catch {
+    throw new Error("O serviço de CEP retornou uma resposta inválida. Tente novamente.");
+  }
   if (json.erro) return null;
   return {
     rua: json.logradouro ?? "",

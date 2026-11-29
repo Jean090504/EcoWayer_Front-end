@@ -37,7 +37,7 @@ test('cadastro envia gênero escolhido, sem endereço artificial, e só login cr
 test('gênero ausente é rejeitado antes de enviar cadastro', async () => {
     let chamadas = 0
     globalThis.fetch = async () => { chamadas++ }
-    await assert.rejects(criarUsuario({ ...cadastro, id_genero: '' }), /Selecione seu gênero/)
+    await assert.rejects(criarUsuario({ ...cadastro, id_genero: '' }), /Selecione uma opção de sexo/)
     assert.equal(chamadas, 0)
 })
 test('gêneros disponíveis vêm do catálogo do backend', async () => {

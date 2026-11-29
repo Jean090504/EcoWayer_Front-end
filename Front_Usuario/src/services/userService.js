@@ -226,11 +226,23 @@ export async function buscarPerfil(id) {
 
 export async function buscarCep(cep) {
     const digitos = String(cep || '').replace(/\D/g, '')
-    if (digitos.length !== 8) throw new Error('Informe um CEP com 8 numeros.')
-    const respostaCep = await fetch(`https://viacep.com.br/ws/${digitos}/json/`)
-    if (!respostaCep.ok) throw new Error('Nao foi possivel consultar o CEP agora.')
-    const dados = await respostaCep.json()
-    if (dados.erro) throw new Error('CEP nao encontrado. Confira o numero e tente novamente.')
+    if (digitos.length !== 8) throw new Error('Informe um CEP com 8 números.')
+    let respostaCep
+    try {
+        respostaCep = await fetch(`https://viacep.com.br/ws/${digitos}/json/`, {
+            headers: { Accept: 'application/json' },
+            signal: AbortSignal.timeout(8000)
+        })
+    } catch (erro) {
+        if (erro.name === 'TimeoutError') throw new Error('A consulta do CEP demorou demais. Tente novamente.')
+        throw new Error('Não foi possível consultar o CEP. Verifique sua conexão e tente novamente.')
+    }
+    if (!respostaCep.ok) throw new Error('O serviço de CEP está indisponível no momento. Tente novamente.')
+    let dados
+    try { dados = await respostaCep.json() } catch {
+        throw new Error('O serviço de CEP retornou uma resposta inválida. Tente novamente.')
+    }
+    if (dados.erro) throw new Error('CEP não encontrado. Confira o número e tente novamente.')
     return { cep: dados.cep || digitos, rua: dados.logradouro || '', bairro: dados.bairro || '', cidade: dados.localidade || '', estado: dados.estado || '', sigla: dados.uf || '' }
 }
 
